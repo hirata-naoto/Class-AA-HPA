@@ -1,0 +1,512 @@
+# Headphone buffer (balanced, HD650) - generated from the KiCad schematic netlist
+# UNVERIFIED: not compiled with atopile here. Target: atopile 0.15.x (syntax: import X / new X / ~).
+# TODO before `ato build`:
+#   - Non-R/C parts below are custom `component`s. Add footprint / lcsc_id for each.
+#   - Resistors/Capacitors use the standard library (auto part picking by value+tolerance).
+#   - Polarized caps are plain Capacitor here: unnamed[0] = (+). Pick electrolytic by hand where noted.
+#   - Net renames: +15V -> V_POS, -15V -> V_NEG.
+import Resistor
+import Capacitor
+
+component Conn3:
+    signal P1 ~ pin 1
+    signal P2 ~ pin 2
+    signal P3 ~ pin 3
+
+component OPA1612:
+    signal OUTA ~ pin 1
+    signal INA_N ~ pin 2
+    signal INA_P ~ pin 3
+    signal V_N ~ pin 4
+    signal INB_P ~ pin 5
+    signal INB_N ~ pin 6
+    signal OUTB ~ pin 7
+    signal V_P ~ pin 8
+
+component RelayDPDT:
+    signal A1 ~ pin 1
+    signal A2 ~ pin 2
+    signal COM1 ~ pin 3
+    signal NO1 ~ pin 4
+    signal NC1 ~ pin 5
+    signal COM2 ~ pin 6
+    signal NO2 ~ pin 7
+    signal NC2 ~ pin 8
+
+component LM339:
+    signal OUT2 ~ pin 1
+    signal OUT1 ~ pin 2
+    signal V_P ~ pin 3
+    signal IN1_N ~ pin 4
+    signal IN1_P ~ pin 5
+    signal IN2_N ~ pin 6
+    signal IN2_P ~ pin 7
+    signal IN3_N ~ pin 8
+    signal IN3_P ~ pin 9
+    signal IN4_N ~ pin 10
+    signal IN4_P ~ pin 11
+    signal GND ~ pin 12
+    signal OUT4 ~ pin 13
+    signal OUT3 ~ pin 14
+
+component DiodeSmall:
+    signal K ~ pin 1
+    signal A ~ pin 2
+
+component NPN_BJT:
+    signal B ~ pin 1
+    signal C ~ pin 2
+    signal E ~ pin 3
+
+component Conn4:
+    signal P1 ~ pin 1
+    signal P2 ~ pin 2
+    signal P3 ~ pin 3
+    signal P4 ~ pin 4
+
+module HeadphoneBuffer:
+    signal CHASSIS
+    signal GND
+    signal KCOIL
+    signal L_BUFN
+    signal L_BUFP
+    signal L_INN
+    signal L_INP
+    signal L_MSHORT
+    signal L_OUTN
+    signal L_OUTP
+    signal L_PREN
+    signal L_PREP
+    signal L_SN
+    signal L_SP
+    signal NDLY
+    signal QB
+    signal REFN
+    signal REFP
+    signal RLY_VCC
+    signal R_BUFN
+    signal R_BUFP
+    signal R_INN
+    signal R_INP
+    signal R_MSHORT
+    signal R_OUTN
+    signal R_OUTP
+    signal R_PREN
+    signal R_PREP
+    signal R_SN
+    signal R_SP
+    signal V_NEG
+    signal V_POS
+    signal ZB
+
+    # J1: XLR3_IN_L
+    j1 = new Conn3
+    CHASSIS ~ j1.P1
+    L_INP ~ j1.P2
+    L_INN ~ j1.P3
+
+    # R1: 100k 0.1%
+    r1 = new Resistor
+    r1.resistance = 100kohm +/- 0.1%
+    L_INP ~ r1.unnamed[0]
+    GND ~ r1.unnamed[1]
+
+    # R2: 100k 0.1%
+    r2 = new Resistor
+    r2.resistance = 100kohm +/- 0.1%
+    L_INN ~ r2.unnamed[0]
+    GND ~ r2.unnamed[1]
+
+    # C1: 1n C0G
+    c1 = new Capacitor
+    c1.capacitance = 1nF +/- 5%
+    L_INP ~ c1.unnamed[0]
+    L_INN ~ c1.unnamed[1]
+
+    # C2: 47p C0G DNP
+    c2 = new Capacitor
+    c2.capacitance = 47pF +/- 5%
+    L_INP ~ c2.unnamed[0]
+    GND ~ c2.unnamed[1]
+
+    # C3: 47p C0G DNP
+    c3 = new Capacitor
+    c3.capacitance = 47pF +/- 5%
+    L_INN ~ c3.unnamed[0]
+    GND ~ c3.unnamed[1]
+
+    # U1: OPA1612
+    u1 = new OPA1612
+    L_BUFP ~ u1.OUTA
+    L_BUFP ~ u1.INA_N
+    L_INP ~ u1.INA_P
+    V_NEG ~ u1.V_N
+    L_INN ~ u1.INB_P
+    L_BUFN ~ u1.INB_N
+    L_BUFN ~ u1.OUTB
+    V_POS ~ u1.V_P
+
+    # C4: 100n
+    c4 = new Capacitor
+    c4.capacitance = 100nF +/- 20%
+    V_POS ~ c4.unnamed[0]
+    GND ~ c4.unnamed[1]
+
+    # C5: 100n
+    c5 = new Capacitor
+    c5.capacitance = 100nF +/- 20%
+    GND ~ c5.unnamed[0]
+    V_NEG ~ c5.unnamed[1]
+
+    # R3: 4.7 0.1%
+    r3 = new Resistor
+    r3.resistance = 4.7ohm +/- 0.1%
+    L_BUFP ~ r3.unnamed[0]
+    L_PREP ~ r3.unnamed[1]
+
+    # R4: 4.7 0.1%
+    r4 = new Resistor
+    r4.resistance = 4.7ohm +/- 0.1%
+    L_BUFN ~ r4.unnamed[0]
+    L_PREN ~ r4.unnamed[1]
+
+    # K1: DPDT 12V coil
+    k1 = new RelayDPDT
+    RLY_VCC ~ k1.A1
+    KCOIL ~ k1.A2
+    L_OUTP ~ k1.COM1
+    L_PREP ~ k1.NO1
+    L_MSHORT ~ k1.NC1
+    L_OUTN ~ k1.COM2
+    L_PREN ~ k1.NO2
+    L_MSHORT ~ k1.NC2
+
+    # R5: 100k
+    r5 = new Resistor
+    r5.resistance = 100kohm +/- 5%
+    L_BUFP ~ r5.unnamed[0]
+    L_SP ~ r5.unnamed[1]
+
+    # C6: 10u film/bipolar
+    c6 = new Capacitor
+    c6.capacitance = 10uF +/- 20%
+    L_SP ~ c6.unnamed[0]
+    GND ~ c6.unnamed[1]
+
+    # R6: 100k
+    r6 = new Resistor
+    r6.resistance = 100kohm +/- 5%
+    L_BUFN ~ r6.unnamed[0]
+    L_SN ~ r6.unnamed[1]
+
+    # C7: 10u film/bipolar
+    c7 = new Capacitor
+    c7.capacitance = 10uF +/- 20%
+    L_SN ~ c7.unnamed[0]
+    GND ~ c7.unnamed[1]
+
+    # J2: XLR3_IN_R
+    j2 = new Conn3
+    CHASSIS ~ j2.P1
+    R_INP ~ j2.P2
+    R_INN ~ j2.P3
+
+    # R7: 100k 0.1%
+    r7 = new Resistor
+    r7.resistance = 100kohm +/- 0.1%
+    R_INP ~ r7.unnamed[0]
+    GND ~ r7.unnamed[1]
+
+    # R8: 100k 0.1%
+    r8 = new Resistor
+    r8.resistance = 100kohm +/- 0.1%
+    R_INN ~ r8.unnamed[0]
+    GND ~ r8.unnamed[1]
+
+    # C8: 1n C0G
+    c8 = new Capacitor
+    c8.capacitance = 1nF +/- 5%
+    R_INP ~ c8.unnamed[0]
+    R_INN ~ c8.unnamed[1]
+
+    # C9: 47p C0G DNP
+    c9 = new Capacitor
+    c9.capacitance = 47pF +/- 5%
+    R_INP ~ c9.unnamed[0]
+    GND ~ c9.unnamed[1]
+
+    # C10: 47p C0G DNP
+    c10 = new Capacitor
+    c10.capacitance = 47pF +/- 5%
+    R_INN ~ c10.unnamed[0]
+    GND ~ c10.unnamed[1]
+
+    # U2: OPA1612
+    u2 = new OPA1612
+    R_BUFP ~ u2.OUTA
+    R_BUFP ~ u2.INA_N
+    R_INP ~ u2.INA_P
+    V_NEG ~ u2.V_N
+    R_INN ~ u2.INB_P
+    R_BUFN ~ u2.INB_N
+    R_BUFN ~ u2.OUTB
+    V_POS ~ u2.V_P
+
+    # C11: 100n
+    c11 = new Capacitor
+    c11.capacitance = 100nF +/- 20%
+    V_POS ~ c11.unnamed[0]
+    GND ~ c11.unnamed[1]
+
+    # C12: 100n
+    c12 = new Capacitor
+    c12.capacitance = 100nF +/- 20%
+    GND ~ c12.unnamed[0]
+    V_NEG ~ c12.unnamed[1]
+
+    # R9: 4.7 0.1%
+    r9 = new Resistor
+    r9.resistance = 4.7ohm +/- 0.1%
+    R_BUFP ~ r9.unnamed[0]
+    R_PREP ~ r9.unnamed[1]
+
+    # R10: 4.7 0.1%
+    r10 = new Resistor
+    r10.resistance = 4.7ohm +/- 0.1%
+    R_BUFN ~ r10.unnamed[0]
+    R_PREN ~ r10.unnamed[1]
+
+    # K2: DPDT 12V coil
+    k2 = new RelayDPDT
+    RLY_VCC ~ k2.A1
+    KCOIL ~ k2.A2
+    R_OUTP ~ k2.COM1
+    R_PREP ~ k2.NO1
+    R_MSHORT ~ k2.NC1
+    R_OUTN ~ k2.COM2
+    R_PREN ~ k2.NO2
+    R_MSHORT ~ k2.NC2
+
+    # R11: 100k
+    r11 = new Resistor
+    r11.resistance = 100kohm +/- 5%
+    R_BUFP ~ r11.unnamed[0]
+    R_SP ~ r11.unnamed[1]
+
+    # C13: 10u film/bipolar
+    c13 = new Capacitor
+    c13.capacitance = 10uF +/- 20%
+    R_SP ~ c13.unnamed[0]
+    GND ~ c13.unnamed[1]
+
+    # R12: 100k
+    r12 = new Resistor
+    r12.resistance = 100kohm +/- 5%
+    R_BUFN ~ r12.unnamed[0]
+    R_SN ~ r12.unnamed[1]
+
+    # C14: 10u film/bipolar
+    c14 = new Capacitor
+    c14.capacitance = 10uF +/- 20%
+    R_SN ~ c14.unnamed[0]
+    GND ~ c14.unnamed[1]
+
+    # U3: LM339
+    u3 = new LM339
+    NDLY ~ u3.OUT2
+    NDLY ~ u3.OUT1
+    V_POS ~ u3.V_P
+    L_SP ~ u3.IN1_N
+    REFP ~ u3.IN1_P
+    REFN ~ u3.IN2_N
+    L_SP ~ u3.IN2_P
+    L_SN ~ u3.IN3_N
+    REFP ~ u3.IN3_P
+    REFN ~ u3.IN4_N
+    L_SN ~ u3.IN4_P
+    V_NEG ~ u3.GND
+    NDLY ~ u3.OUT4
+    NDLY ~ u3.OUT3
+
+    # C15: 100n
+    c15 = new Capacitor
+    c15.capacitance = 100nF +/- 20%
+    V_POS ~ c15.unnamed[0]
+    GND ~ c15.unnamed[1]
+
+    # C16: 100n
+    c16 = new Capacitor
+    c16.capacitance = 100nF +/- 20%
+    GND ~ c16.unnamed[0]
+    V_NEG ~ c16.unnamed[1]
+
+    # U4: LM339
+    u4 = new LM339
+    NDLY ~ u4.OUT2
+    NDLY ~ u4.OUT1
+    V_POS ~ u4.V_P
+    R_SP ~ u4.IN1_N
+    REFP ~ u4.IN1_P
+    REFN ~ u4.IN2_N
+    R_SP ~ u4.IN2_P
+    R_SN ~ u4.IN3_N
+    REFP ~ u4.IN3_P
+    REFN ~ u4.IN4_N
+    R_SN ~ u4.IN4_P
+    V_NEG ~ u4.GND
+    NDLY ~ u4.OUT4
+    NDLY ~ u4.OUT3
+
+    # C17: 100n
+    c17 = new Capacitor
+    c17.capacitance = 100nF +/- 20%
+    V_POS ~ c17.unnamed[0]
+    GND ~ c17.unnamed[1]
+
+    # C18: 100n
+    c18 = new Capacitor
+    c18.capacitance = 100nF +/- 20%
+    GND ~ c18.unnamed[0]
+    V_NEG ~ c18.unnamed[1]
+
+    # R13: 100k
+    r13 = new Resistor
+    r13.resistance = 100kohm +/- 5%
+    V_POS ~ r13.unnamed[0]
+    REFP ~ r13.unnamed[1]
+
+    # R14: 1.5k
+    r14 = new Resistor
+    r14.resistance = 1.5kohm +/- 5%
+    REFP ~ r14.unnamed[0]
+    GND ~ r14.unnamed[1]
+
+    # C19: 100n
+    c19 = new Capacitor
+    c19.capacitance = 100nF +/- 20%
+    REFP ~ c19.unnamed[0]
+    GND ~ c19.unnamed[1]
+
+    # R15: 100k
+    r15 = new Resistor
+    r15.resistance = 100kohm +/- 5%
+    V_NEG ~ r15.unnamed[0]
+    REFN ~ r15.unnamed[1]
+
+    # R16: 1.5k
+    r16 = new Resistor
+    r16.resistance = 1.5kohm +/- 5%
+    REFN ~ r16.unnamed[0]
+    GND ~ r16.unnamed[1]
+
+    # C20: 100n
+    c20 = new Capacitor
+    c20.capacitance = 100nF +/- 20%
+    GND ~ c20.unnamed[0]
+    REFN ~ c20.unnamed[1]
+
+    # R17: 220k
+    r17 = new Resistor
+    r17.resistance = 220kohm +/- 5%
+    V_POS ~ r17.unnamed[0]
+    NDLY ~ r17.unnamed[1]
+
+    # C21: 10u film/bipolar (NOT polarized)
+    c21 = new Capacitor
+    c21.capacitance = 10uF +/- 20%
+    NDLY ~ c21.unnamed[0]
+    GND ~ c21.unnamed[1]
+
+    # D1: 1N4148 fast discharge
+    d1 = new DiodeSmall
+    V_POS ~ d1.K
+    NDLY ~ d1.A
+
+    # D2: Zener 8.2V
+    d2 = new DiodeSmall
+    NDLY ~ d2.K
+    ZB ~ d2.A
+
+    # R18: 10k
+    r18 = new Resistor
+    r18.resistance = 10kohm +/- 5%
+    ZB ~ r18.unnamed[0]
+    QB ~ r18.unnamed[1]
+
+    # D3: 1N4148 clamp
+    d3 = new DiodeSmall
+    QB ~ d3.K
+    GND ~ d3.A
+
+    # R19: 100k
+    r19 = new Resistor
+    r19.resistance = 100kohm +/- 5%
+    QB ~ r19.unnamed[0]
+    GND ~ r19.unnamed[1]
+
+    # Q1: BC337
+    q1 = new NPN_BJT
+    QB ~ q1.B
+    KCOIL ~ q1.C
+    GND ~ q1.E
+
+    # R20: 75 (tune to coil)
+    r20 = new Resistor
+    r20.resistance = 75ohm +/- 1%
+    V_POS ~ r20.unnamed[0]
+    RLY_VCC ~ r20.unnamed[1]
+
+    # D4: 1N4148 flyback
+    d4 = new DiodeSmall
+    RLY_VCC ~ d4.K
+    KCOIL ~ d4.A
+
+    # J3: PWR +15V GND -15V
+    j3 = new Conn3
+    V_POS ~ j3.P1
+    GND ~ j3.P2
+    V_NEG ~ j3.P3
+
+    # C22: 100u
+    c22 = new Capacitor
+    c22.capacitance = 100uF +/- 20%
+    V_POS ~ c22.unnamed[0]
+    GND ~ c22.unnamed[1]
+
+    # C23: 10u
+    c23 = new Capacitor
+    c23.capacitance = 10uF +/- 20%
+    V_POS ~ c23.unnamed[0]
+    GND ~ c23.unnamed[1]
+
+    # C24: 100u (+ at GND)
+    c24 = new Capacitor
+    c24.capacitance = 100uF +/- 20%
+    GND ~ c24.unnamed[0]
+    V_NEG ~ c24.unnamed[1]
+
+    # C25: 10u
+    c25 = new Capacitor
+    c25.capacitance = 10uF +/- 20%
+    GND ~ c25.unnamed[0]
+    V_NEG ~ c25.unnamed[1]
+
+    # R21: 100
+    r21 = new Resistor
+    r21.resistance = 100ohm +/- 5%
+    CHASSIS ~ r21.unnamed[0]
+    GND ~ r21.unnamed[1]
+
+    # C26: 10n
+    c26 = new Capacitor
+    c26.capacitance = 10nF +/- 20%
+    CHASSIS ~ c26.unnamed[0]
+    GND ~ c26.unnamed[1]
+
+    # J4: XLR4_OUT (verify HD650 cable pinout)
+    j4 = new Conn4
+    L_OUTP ~ j4.P1
+    L_OUTN ~ j4.P2
+    R_OUTP ~ j4.P3
+    R_OUTN ~ j4.P4
+
